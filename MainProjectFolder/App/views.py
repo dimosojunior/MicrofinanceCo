@@ -2770,6 +2770,7 @@ class GetTransactionSummaryView(APIView):
             ).aggregate(Sum('KiasiAnachokopa'))['KiasiAnachokopa__sum'] or 0
 
             today = now().date()
+            yesterday = today - timedelta(days=1)
 
             jumla_mikopo_iliyotoka_leo = WatejaWote.objects.filter(
                 #JinaLaKituo__JinaLaKituo__icontains=login_user_JinaLaKituo,
@@ -2839,7 +2840,7 @@ class GetTransactionSummaryView(APIView):
 
 
             jumla_faini_zote_zilizokatwa_leo = MarejeshoCopies.objects.filter(
-                Created__date=today             
+                Created__date=yesterday             
                 #JinaLaKituo__JinaLaKituo__icontains=login_user_JinaLaKituo
             ).aggregate(Sum('FainiKwaSiku'))['FainiKwaSiku__sum'] or 0
 
@@ -2850,7 +2851,7 @@ class GetTransactionSummaryView(APIView):
 
 
             jumla_faini_zote_zilizokatwa_leo_kwenye_kituo = MarejeshoCopies.objects.filter(
-                Created__date=today ,            
+                Created__date=yesterday ,            
                 JinaLaKituo__icontains=login_user_JinaLaKituo
             ).aggregate(Sum('FainiKwaSiku'))['FainiKwaSiku__sum'] or 0
              
