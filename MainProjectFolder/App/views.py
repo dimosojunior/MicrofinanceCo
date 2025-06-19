@@ -590,7 +590,7 @@ class AddWatejaWoteView(APIView):
 
 
             # Send SMS notification to the registered mteja
-            message = f"Ndugu {JinaKamiliLaMteja}, umepokea mkopo wa Tsh {deni_plus_riba}/=, unatakiwa umalize kurejesha tarehe {wateja.Up_To}. \n Hatua zitachukuliwa kama hutomaliza. \n Mawasiliano: 0621690739 / 0747462389."
+            message =f"Ndugu {JinaKamiliLaMteja}, umepokea mkopo wa Tsh{deni_plus_riba}/=, unatakiwa umalize kurejesha tarehe {wateja.Up_To}. Hatua zitachukuliwa kama hutomaliza. \n Mawasiliano: 0621690739 / 0747462389."
             phone_number = f"255{wateja.SimuYaMteja}"
 
             sms_response = None
@@ -2714,3 +2714,206 @@ class TumaMsgKwaMtejaView(APIView):
 
             return Response(serializer.data, status=200)
         return Response(serializer.errors, status=400)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+class GetTransactionSummaryView(APIView):
+    authentication_classes = [TokenAuthentication]
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        try:
+            login_user_JinaLaKituo = request.user.JinaLaKituo.JinaLaKituo
+
+            jumla_wateja_wote = WatejaWote.objects.all(
+                #JinaLaKituo__JinaLaKituo__icontains=login_user_JinaLaKituo
+            ).count()
+
+            jumla_wateja_wote_kwenye_kituo = WatejaWote.objects.filter(
+                JinaLaKituo__JinaLaKituo__icontains=login_user_JinaLaKituo
+            ).count()
+
+            jumla_wateja_wote_hai = WatejaWote.objects.filter(
+                # JinaLaKituo__JinaLaKituo__icontains=login_user_JinaLaKituo,
+                Ni_Mteja_Hai=True
+            ).count()
+
+            jumla_wateja_wote_hai_kwenye_kituo = WatejaWote.objects.filter(
+                JinaLaKituo__JinaLaKituo__icontains=login_user_JinaLaKituo,
+                Ni_Mteja_Hai=True
+            ).count()
+
+            #HIZI ZA CHINI NI KWA WATEJA HAI TU
+
+            jumla_mikopo_iliyotoka = WatejaWote.objects.filter(
+                Ni_Mteja_Hai=True
+                #JinaLaKituo__JinaLaKituo__icontains=login_user_JinaLaKituo
+            ).aggregate(Sum('KiasiAnachokopa'))['KiasiAnachokopa__sum'] or 0
+
+            jumla_mikopo_iliyotoka_kwenye_kituo = WatejaWote.objects.filter(
+                Ni_Mteja_Hai=True,
+                JinaLaKituo__JinaLaKituo__icontains=login_user_JinaLaKituo
+            ).aggregate(Sum('KiasiAnachokopa'))['KiasiAnachokopa__sum'] or 0
+
+            today = now().date()
+
+            jumla_mikopo_iliyotoka_leo = WatejaWote.objects.filter(
+                #JinaLaKituo__JinaLaKituo__icontains=login_user_JinaLaKituo,
+                Created__date=today
+            ).aggregate(Sum('KiasiAnachokopa'))['KiasiAnachokopa__sum'] or 0
+
+            jumla_mikopo_iliyotoka_leo_kwenye_kituo = WatejaWote.objects.filter(
+                JinaLaKituo__JinaLaKituo__icontains=login_user_JinaLaKituo,
+                Created__date=today
+            ).aggregate(Sum('KiasiAnachokopa'))['KiasiAnachokopa__sum'] or 0
+
+            jumla_riba_zote = WatejaWote.objects.filter(
+                Ni_Mteja_Hai=True
+                #JinaLaKituo__JinaLaKituo__icontains=login_user_JinaLaKituo
+            ).aggregate(Sum('Riba'))['Riba__sum'] or 0
+
+            jumla_riba_zote_kwenye_kituo = WatejaWote.objects.filter(
+                Ni_Mteja_Hai=True,
+                JinaLaKituo__JinaLaKituo__icontains=login_user_JinaLaKituo
+            ).aggregate(Sum('Riba'))['Riba__sum'] or 0
+
+            jumla_riba_zote_za_leo = WatejaWote.objects.filter(
+                Created__date=today
+                #JinaLaKituo__JinaLaKituo__icontains=login_user_JinaLaKituo
+            ).aggregate(Sum('Riba'))['Riba__sum'] or 0
+
+            jumla_riba_zote_za_leo_kwenye_kituo = WatejaWote.objects.filter(
+                JinaLaKituo__JinaLaKituo__icontains=login_user_JinaLaKituo,
+                Created__date=today
+            ).aggregate(Sum('Riba'))['Riba__sum'] or 0
+
+
+            #-----------------FAINI------------
+            jumla_faini_zote_zilizopokelewa = MalipoYaFainiCopies.objects.all(
+                #Created__date=today             
+                #JinaLaKituo__JinaLaKituo__icontains=login_user_JinaLaKituo
+            ).aggregate(Sum('FainiIliyoPokelewaLeo'))['FainiIliyoPokelewaLeo__sum'] or 0
+
+
+            jumla_faini_zote_zilizopokelewa_leo = MalipoYaFainiCopies.objects.filter(
+                Created__date=today             
+                #JinaLaKituo__JinaLaKituo__icontains=login_user_JinaLaKituo
+            ).aggregate(Sum('FainiIliyoPokelewaLeo'))['FainiIliyoPokelewaLeo__sum'] or 0
+
+            jumla_faini_zote_zilizopokelewa_kwenye_kituo = MalipoYaFainiCopies.objects.filter(
+                #Created__date=today             
+                JinaLaKituo__icontains=login_user_JinaLaKituo
+            ).aggregate(Sum('FainiIliyoPokelewaLeo'))['FainiIliyoPokelewaLeo__sum'] or 0
+
+
+            jumla_faini_zote_zilizopokelewa_leo_kwenye_kituo = MalipoYaFainiCopies.objects.filter(
+                Created__date=today ,            
+                JinaLaKituo__icontains=login_user_JinaLaKituo
+            ).aggregate(Sum('FainiIliyoPokelewaLeo'))['FainiIliyoPokelewaLeo__sum'] or 0
+
+            # jumla_management_fee = WatejaWote.objects.filter(
+            #     JinaLaKituo__JinaLaKituo__icontains=login_user_JinaLaKituo
+            # ).aggregate(Sum('ManagementFee'))['ManagementFee__sum'] or 0
+
+            # jumla_total_interest = WatejaWote.objects.filter(
+            #     JinaLaKituo__JinaLaKituo__icontains=login_user_JinaLaKituo
+            # ).aggregate(Sum('TotalInterest'))['TotalInterest__sum'] or 0
+            jumla_faini_zote_zilizokatwa = MarejeshoCopies.objects.all(
+                #Created__date=today             
+                #JinaLaKituo__JinaLaKituo__icontains=login_user_JinaLaKituo
+            ).aggregate(Sum('FainiKwaSiku'))['FainiKwaSiku__sum'] or 0
+
+
+            jumla_faini_zote_zilizokatwa_leo = MarejeshoCopies.objects.filter(
+                Created__date=today             
+                #JinaLaKituo__JinaLaKituo__icontains=login_user_JinaLaKituo
+            ).aggregate(Sum('FainiKwaSiku'))['FainiKwaSiku__sum'] or 0
+
+            jumla_faini_zote_zilizokatwa_kwenye_kituo = MarejeshoCopies.objects.filter(
+                #Created__date=today             
+                JinaLaKituo__icontains=login_user_JinaLaKituo
+            ).aggregate(Sum('FainiKwaSiku'))['FainiKwaSiku__sum'] or 0
+
+
+            jumla_faini_zote_zilizokatwa_leo_kwenye_kituo = MarejeshoCopies.objects.filter(
+                Created__date=today ,            
+                JinaLaKituo__icontains=login_user_JinaLaKituo
+            ).aggregate(Sum('FainiKwaSiku'))['FainiKwaSiku__sum'] or 0
+             
+             
+
+
+            jumla_mikopo_isiyolipwa = WatejaWote.objects.filter(
+                #JinaLaKituo__JinaLaKituo__icontains=login_user_JinaLaKituo,
+                JumlaYaDeni__gt=0
+            ).aggregate(Sum('JumlaYaDeni'))['JumlaYaDeni__sum'] or 0
+
+            jumla_mikopo_isiyolipwa_kwenye_kituo = WatejaWote.objects.filter(
+                JinaLaKituo__JinaLaKituo__icontains=login_user_JinaLaKituo,
+                JumlaYaDeni__gt=0
+            ).aggregate(Sum('JumlaYaDeni'))['JumlaYaDeni__sum'] or 0
+
+            idadi_ya_wasiomaliza_mikopo = WatejaWote.objects.filter(
+                #JinaLaKituo__JinaLaKituo__icontains=login_user_JinaLaKituo,
+                JumlaYaDeni__gt=0
+            ).count()
+
+            idadi_ya_wasiomaliza_mikopo_kwenye_kituo = WatejaWote.objects.filter(
+                JinaLaKituo__JinaLaKituo__icontains=login_user_JinaLaKituo,
+                JumlaYaDeni__gt=0
+            ).count()
+
+            response_data = {
+                'jumla_faini_zote_zilizopokelewa':jumla_faini_zote_zilizopokelewa,
+                'jumla_faini_zote_zilizopokelewa_leo':jumla_faini_zote_zilizopokelewa_leo,
+                'jumla_faini_zote_zilizopokelewa_kwenye_kituo':jumla_faini_zote_zilizopokelewa_kwenye_kituo,
+                'jumla_faini_zote_zilizopokelewa_leo_kwenye_kituo':jumla_faini_zote_zilizopokelewa_leo_kwenye_kituo,
+
+                'jumla_faini_zote_zilizokatwa':jumla_faini_zote_zilizokatwa,
+                'jumla_faini_zote_zilizokatwa_leo':jumla_faini_zote_zilizokatwa_leo,
+                'jumla_faini_zote_zilizokatwa_kwenye_kituo':jumla_faini_zote_zilizokatwa_kwenye_kituo,
+                'jumla_faini_zote_zilizokatwa_leo_kwenye_kituo':jumla_faini_zote_zilizokatwa_leo_kwenye_kituo,
+
+
+                'jumla_mikopo_iliyotoka': jumla_mikopo_iliyotoka,
+                'jumla_mikopo_iliyotoka_kwenye_kituo':jumla_mikopo_iliyotoka_kwenye_kituo,
+                'jumla_mikopo_iliyotoka_leo': jumla_mikopo_iliyotoka_leo,
+                'jumla_mikopo_iliyotoka_leo_kwenye_kituo':jumla_mikopo_iliyotoka_leo_kwenye_kituo,
+                'jumla_wateja_wote': jumla_wateja_wote,
+                'jumla_wateja_wote_kwenye_kituo': jumla_wateja_wote_kwenye_kituo,
+                'jumla_wateja_wote_hai': jumla_wateja_wote_hai,
+                'jumla_wateja_wote_hai_kwenye_kituo':jumla_wateja_wote_hai_kwenye_kituo,
+                'jumla_riba_zote': jumla_riba_zote,
+                'jumla_riba_zote_kwenye_kituo':jumla_riba_zote_kwenye_kituo,
+                'jumla_riba_zote_za_leo':jumla_riba_zote_za_leo,
+                'jumla_riba_zote_za_leo_kwenye_kituo':jumla_riba_zote_za_leo_kwenye_kituo,
+                # 'jumla_management_fee': jumla_management_fee,
+                # 'jumla_total_interest': jumla_total_interest,
+                'jumla_mikopo_isiyolipwa': jumla_mikopo_isiyolipwa,
+                'jumla_mikopo_isiyolipwa_kwenye_kituo':jumla_mikopo_isiyolipwa_kwenye_kituo,
+                'idadi_ya_wasiomaliza_mikopo': idadi_ya_wasiomaliza_mikopo,
+                'idadi_ya_wasiomaliza_mikopo_kwenye_kituo':idadi_ya_wasiomaliza_mikopo_kwenye_kituo,
+            }
+
+            return Response(response_data, status=status.HTTP_200_OK)
+        
+        except Exception as e:
+            return Response({'error': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+
+
+

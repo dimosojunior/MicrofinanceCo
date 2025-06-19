@@ -1,6 +1,7 @@
 from django.urls import path
 from . import views
 
+
 #app_name = "polls"
 
 urlpatterns = [
@@ -102,5 +103,6 @@ urlpatterns = [
 
 
     path('TumaMsgKwaMtejaView/', views.TumaMsgKwaMtejaView.as_view(), name='TumaMsgKwaMtejaView'),
+    path('GetTransactionSummaryView/', views.GetTransactionSummaryView.as_view(), name='GetTransactionSummaryView'),
 
 ]
